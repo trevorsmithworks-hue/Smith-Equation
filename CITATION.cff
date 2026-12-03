@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use the Smith Equation or this software toolkit, please cite it as below."
+title: "The Smith Equation: Sign-Preserving, NaN-Safe Exponentiation Toolkit"
+authors:
+  - family-names: "Smith"
+    given-names: "Trevor Curtis"
+date-released: 2026-12-03
+license: MIT
+url: "https://github.com/trevorsmithworks-hue/Smith-Equation"
