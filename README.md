@@ -16,10 +16,10 @@ In standard arithmetic and floating-point math libraries (`Math.pow`, `std::pow`
 
 | Operation ($x = -4$) | Standard Math / Code | The Smith Equation | Why It Matters in Software |
 | :--- | :--- | :--- | :--- |
-| **Square ($n = 2$)** | $(-4)^2 = +16$ *(sign lost)* | $-4 \times (\vert{}-4\vert{}) = -16$ | Preserves direction for losses, reverse thrust, and negative signals |
-| **Cube ($n = 3$)** | $(-4)^3 = -64$ | $-4 \times (\vert{}-4\vert{}^2) = -64$ | Consistent behavior across odd and even integers alike |
-| **Root ($n = 0.5$)** | `pow(-4, 0.5)` $\to$ `NaN` / $2i$ | $\mathrm{sgn}(-4) \cdot \vert{}-4\vert{}^{0.5} = -2$ | Eliminates `NaN` cascades and complex-number overhead on real inputs |
-| **Zero ($x = 0$)** | `log(0)` $\to$ `-Infinity` | $f_n(0) = 0$ | Safe, continuous scaling right through zero crossings |
+| **Square** ($n = 2$) | $(-4)^2 = +16$ *(sign lost)* | $-4 \times (\vert{}-4\vert{}) = -16$ | Preserves direction for losses, reverse thrust, and negative signals |
+| **Cube** ($n = 3$) | $(-4)^3 = -64$ | $-4 \times (\vert{}-4\vert{}^2) = -64$ | Consistent behavior across odd and even integers alike |
+| **Root** ($n = 0.5$) | `pow(-4, 0.5)` $\to$ `NaN` / $2i$ | $\mathrm{sgn}(-4) \cdot \vert{}-4\vert{}^{0.5} = -2$ | Eliminates `NaN` cascades and complex-number overhead on real inputs |
+| **Zero** ($x = 0$) | `log(0)` $\to$ `-Infinity` | $f_n(0) = 0$ | Safe, continuous scaling right through zero crossings |
 
 ### The "No Negatives" Bracket Innovation
 By keeping the original directional sign outside the bracket ($x$) and forcing all geometric multipliers inside the bracket to remain strictly non-negative ($\vert{}x\vert{}^{n-1}$), every power operation stays cleanly on the real number line ($\mathbb{R}$) and executes in deterministic $O(1)$ time via hardware sign-bit copying (`copysign`).
@@ -41,7 +41,7 @@ Every language module in this repository ships with **zero external dependencies
 
 ## Quick Start Examples
 
-### Python
+### Python (`python/smith_equation.py`)
 ```python
 from python.smith_equation import smith_power, controller_curve, pnl_chart_scale
 
@@ -51,7 +51,7 @@ print(controller_curve(-0.54, 0.08))  # Smooth, drift-free negative stick respon
 print(pnl_chart_scale(-25000.0))      # -158.11 (continuous bi-directional chart coordinate)
 ```
 
-### TypeScript
+### TypeScript (`typescript/smithEquation.ts`)
 ```typescript
 import { smithPower, audioWaveshape, asymmetricRiskScore } from "./typescript/smithEquation";
 
@@ -59,16 +59,43 @@ console.log(smithPower(-4, 0.5));             // -2
 console.log(audioWaveshape(-0.6, 2.5, 0.65)); // Symmetric soft-clipped audio sample
 console.log(asymmetricRiskScore(-10000));     // Prospect-weighted downside risk score
 ```
+
+### C# (`csharp/SmithMath.cs`)
+```csharp
+using SmithEquation;
+
+double root = SmithMath.SignedPower(-4.0, 0.5);          // -2.0
+double chartY = SmithMath.PnlChartScale(-25000.0);       // -158.113883...
+double filtered = SmithMath.DeadbandFilter(0.003, 0.005); // 0.0
+```
+
+### Rust (`rust/lib.rs`)
+```rust
+use smith_equation::{smith_power, pnl_chart_scale};
+
+let root = smith_power(-4.0, 0.5, -1e12, 1e12); // -2.0
+let chart_y = pnl_chart_scale(-25000.0, 0.5);   // -158.113883...
+```
+
+### C++ (`cpp/smith_equation.hpp`)
+```cpp
+#include "cpp/smith_equation.hpp"
+
+double root = smith_equation::smith_power(-4.0, 0.5);       // -2.0
+double stick = smith_equation::controller_curve(-0.54);     // Drift-free negative curve
+```
+
+---
+
 ## Visual Reference Sheets
 
 | Core Formula & Examples | Standard Math vs. Smith Equation |
 | :---: | :---: |
 | ![The Smith Equation Overview](assets/IMG_1010.jpeg) | ![Standard vs Smith Comparison](assets/IMG_1011.jpeg) |
 
-| Bracket Innovation & Code | WealthTech & Systems Impact |
+| The "No Negatives" Bracket Innovation | The Smith Equation in Computer Code |
 | :---: | :---: |
-| ![Smith Equation Sheet III](assets/IMG_1015.jpeg) | ![Smith Equation Sheet IV](assets/IMG_1016.jpeg) |
-
+| ![The No Negatives Bracket Innovation](assets/IMG_1015.jpeg) | ![The Smith Equation in Computer Code](assets/IMG_1016.jpeg) |
 
 ---
 
