@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Smith Equation — Interactive Calculator</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-alt: #192232;
+      --border: #263248;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.16);
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.12);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.12);
+      --amber: #fbbf24;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .formula-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      color: var(--accent);
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+    }
+
+    .presets-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .result-box {
+      border-radius: 11px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .result-box.smith {
+      background: var(--green-bg);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .result-box.standard {
+      background: var(--panel-alt);
+    }
+
+    .result-box.standard.warn {
+      background: var(--red-bg);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .result-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .smith .result-tag {
+      color: var(--green);
+    }
+
+    .standard .result-tag {
+      color: var(--muted);
+    }
+
+    .standard.warn .result-tag {
+      color: var(--red);
+    }
+
+    .result-value {
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .result-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .standard.warn .result-note {
+      color: #fca5a5;
+    }
+
+    .steps {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      line-height: 1.65;
+    }
+
+    .step-label {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .graph-card {
+      margin-top: 18px;
+    }
+
+    .graph-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 300px;
+      display: block;
+      background: #090d14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>The Smith Equation Calculator</h1>
+        <p>Sign-preserving, NaN-safe exponentiation &amp; nonlinear scaling</p>
+      </div>
+      <div class="formula-pill">f<sub>n</sub>(x) = x(|x|<sup>n&minus;1</sup>) = sgn(x)&middot;|x|<sup>n</sup></div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Inputs & Presets -->
+      <div class="card">
+        <div class="card-title">1. Input Values &amp; Presets</div>
+
+        <div class="input-row">
+          <div>
+            <label for="inputX">Base Value (x)</label>
+            <input type="number" id="inputX" value="-4" step="any" />
+          </div>
+          <div>
+            <label for="inputN">Exponent (n)</label>
+            <input type="number" id="inputN" value="0.5" step="any" />
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="primary" id="flipSignBtn">&plusmn; Flip Sign of x</button>
+          <button id="n2Btn">Square (n = 2)</button>
+          <button id="n3Btn">Cube (n = 3)</button>
+          <button id="nHalfBtn">Root (n = 0.5)</button>
+        </div>
+
+        <div class="presets-label">Domain Presets (Click to Test)</div>
+        <div class="presets">
+          <button data-x="-4" data-n="2">Negative Square (-4, 2)</button>
+          <button data-x="-4" data-n="0.5">Fractional Root (-4, 0.5)</button>
+          <button data-x="-25000" data-n="0.5">WealthTech P&amp;L (-25,000, 0.5)</button>
+          <button data-x="-0.64" data-n="0.65">Audio Waveshape (-0.64, 0.65)</button>
+          <button data-x="-0.55" data-n="1.6">Controller Curve (-0.55, 1.6)</button>
+          <button data-x="-12.5" data-n="2">Aero Drag (-12.5, 2)</button>
+        </div>
+      </div>
+
+      <!-- Right: Live Comparison & Step-by-Step Math -->
+      <div class="card">
+        <div class="card-title">2. Live Evaluation &amp; Comparison</div>
+
+        <div class="compare-grid">
+          <div class="result-box smith">
+            <div class="result-tag">Smith Equation f<sub>n</sub>(x)</div>
+            <div class="result-value" id="smithResult">-2</div>
+            <div class="result-note" id="smithNote">Sign preserved &bull; Real number</div>
+          </div>
+
+          <div class="result-box standard warn" id="stdBox">
+            <div class="result-tag">Standard Math.pow(x, n)</div>
+            <div class="result-value" id="stdResult">NaN</div>
+            <div class="result-note" id="stdNote">Crashes to NaN on negative fractional root</div>
+          </div>
+        </div>
+
+        <div class="steps" id="stepBreakdown"></div>
+      </div>
+    </div>
+
+    <!-- Bottom: Interactive Curve Visualizer -->
+    <div class="card graph-card">
+      <div class="graph-header">
+        <div class="card-title" style="margin-bottom:0;">3. Interactive Curve Comparison</div>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="swatch" style="background:#34d399;"></span>
+            <span>Smith Equation f<sub>n</sub>(x) (Odd Symmetry)</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#f87171;"></span>
+            <span>Standard Math.pow(x, n)</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#38bdf8; height:8px; width:8px; border-radius:50%;"></span>
+            <span>Current (x, f<sub>n</sub>(x))</span>
+          </div>
+        </div>
+      </div>
+      <canvas id="plotCanvas"></canvas>
+    </div>
+
+    <footer>
+      <div>Formulated by <strong>Trevor Curtis Smith</strong> (2026) &bull; Released free under the MIT License</div>
+      <div>
+        <a href="https://github.com/trevorsmithworks-hue/Smith-Equation" target="_blank" rel="noopener">
+          View Code &amp; Docs on GitHub &rarr;
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const inputX = document.getElementById("inputX");
+    const inputN = document.getElementById("inputN");
+    const smithResultEl = document.getElementById("smithResult");
+    const smithNoteEl = document.getElementById("smithNote");
+    const stdBoxEl = document.getElementById("stdBox");
+    const stdResultEl = document.getElementById("stdResult");
+    const stdNoteEl = document.getElementById("stdNote");
+    const stepBreakdownEl = document.getElementById("stepBreakdown");
+    const canvas = document.getElementById("plotCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function smithPower(x, n) {
+      if (Number.isNaN(x) || Number.isNaN(n) || x === 0) return 0;
+      if (!Number.isFinite(x)) return x < 0 ? -Infinity : Infinity;
+      const mag = Math.pow(Math.abs(x), n);
+      return Math.sign(x) * mag;
+    }
+
+    function formatNum(val) {
+      if (Number.isNaN(val)) return "NaN";
+      if (!Number.isFinite(val)) return val < 0 ? "-Infinity" : "Infinity";
+      if (Object.is(val, -0) || val === 0) return "0";
+      const abs = Math.abs(val);
+      if (abs >= 1e12 || (abs > 0 && abs < 1e-8)) {
+        return val.toExponential(6);
+      }
+      return Number(val.toFixed(10)).toString();
+    }
+
+    function updateCalculator() {
+      const x = parseFloat(inputX.value);
+      const n = parseFloat(inputN.value);
+
+      if (Number.isNaN(x) || Number.isNaN(n)) {
+        smithResultEl.textContent = "0";
+        smithNoteEl.textContent = "Enter valid numbers for x and n";
+        stdBoxEl.classList.remove("warn");
+        stdResultEl.textContent = "—";
+        stdNoteEl.textContent = "Waiting for input";
+        stepBreakdownEl.innerHTML = "Enter a base value <strong>x</strong> and exponent <strong>n</strong> above.";
+        drawGraph(0, 2);
+        return;
+      }
+
+      const sVal = smithPower(x, n);
+      const pVal = Math.pow(x, n);
+      const absX = Math.abs(x);
+      const innerExp = Number((n - 1).toFixed(10));
+      const innerBracket = x === 0 && innerExp < 0 ? 0 : Math.pow(absX, innerExp);
+      const fullMag = Math.pow(absX, n);
+      const sgn = x === 0 ? 0 : (x > 0 ? 1 : -1);
+
+      smithResultEl.textContent = formatNum(sVal);
+      if (x < 0) {
+        smithNoteEl.textContent = "Negative direction preserved (-)";
+      } else if (x > 0) {
+        smithNoteEl.textContent = "Positive direction preserved (+)";
+      } else {
+        smithNoteEl.textContent = "Zero crossing safe (0)";
+      }
+
+      stdResultEl.textContent = formatNum(pVal);
+      if (Number.isNaN(pVal)) {
+        stdBoxEl.classList.add("warn");
+        stdNoteEl.textContent = "Crashes to NaN (imaginary root in standard math)";
+      } else if (x < 0 && sVal !== pVal) {
+        stdBoxEl.classList.add("warn");
+        stdNoteEl.textContent = "Sign erased! Flipped negative input to positive";
+      } else {
+        stdBoxEl.classList.remove("warn");
+        stdNoteEl.textContent = "Matches Smith Equation on this input";
+      }
+
+      stepBreakdownEl.innerHTML = `
+        <div><span class="step-label">Bracket Form:</span> f<sub>${formatNum(n)}</sub>(${formatNum(x)}) = ${formatNum(x)} &times; (|${formatNum(x)}|<sup>${formatNum(n)}&minus;1</sup>) = ${formatNum(x)} &times; (${formatNum(absX)}<sup>${formatNum(innerExp)}</sup>) = ${formatNum(x)} &times; ${formatNum(innerBracket)} = <strong>${formatNum(sVal)}</strong></div>
+        <div style="margin-top:6px;"><span class="step-label">Universal Form:</span> sgn(${formatNum(x)}) &middot; |${formatNum(x)}|<sup>${formatNum(n)}</sup> = (${sgn}) &middot; ${formatNum(fullMag)} = <strong>${formatNum(sVal)}</strong></div>
+      `;
+
+      drawGraph(x, n);
+    }
+
+    function drawGraph(currentX, n) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const rangeX = Math.max(5, Math.ceil(Math.abs(currentX) * 1.35));
+      const sampleAtMax = Math.abs(smithPower(rangeX, n));
+      const rangeY = Number.isFinite(sampleAtMax) && sampleAtMax > 0
+        ? Math.max(5, sampleAtMax * 1.15)
+        : 10;
+
+      const toPxX = (x) => ((x + rangeX) / (2 * rangeX)) * w;
+      const toPxY = (y) => h - ((y + rangeY) / (2 * rangeY)) * h;
+
+      // Grid lines
+      ctx.strokeStyle = "#182234";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 10; i++) {
+        const gx = (w / 10) * i;
+        const gy = (h / 10) * i;
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      // Main X and Y axes
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.5;
+      const zeroX = toPxX(0);
+      const zeroY = toPxY(0);
+      ctx.beginPath();
+      ctx.moveTo(0, zeroY);
+      ctx.lineTo(w, zeroY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(zeroX, 0);
+      ctx.lineTo(zeroX, h);
+      ctx.stroke();
+
+      // Standard Math.pow curve (dashed red)
+      ctx.strokeStyle = "#f87171";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      let startedStd = false;
+      const steps = 320;
+      for (let i = 0; i <= steps; i++) {
+        const x = -rangeX + (2 * rangeX * i) / steps;
+        const y = Math.pow(x, n);
+        if (!Number.isFinite(y) || Math.abs(y) > rangeY * 1.5) {
+          startedStd = false;
+          continue;
+        }
+        const px = toPxX(x);
+        const py = toPxY(y);
+        if (!startedStd) {
+          ctx.moveTo(px, py);
+          startedStd = true;
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Smith Equation curve (solid green)
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      let startedSmith = false;
+      for (let i = 0; i <= steps; i++) {
+        const x = -rangeX + (2 * rangeX * i) / steps;
+        const y = smithPower(x, n);
+        if (!Number.isFinite(y) || Math.abs(y) > rangeY * 1.5) {
+          startedSmith = false;
+          continue;
+        }
+        const px = toPxX(x);
+        const py = toPxY(y);
+        if (!startedSmith) {
+          ctx.moveTo(px, py);
+          startedSmith = true;
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+
+      // Current point marker
+      const curY = smithPower(currentX, n);
+      if (Number.isFinite(curY) && Math.abs(curY) <= rangeY * 1.2) {
+        const ptX = toPxX(currentX);
+        const ptY = toPxY(curY);
+
+        ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+        ctx.beginPath();
+        ctx.arc(ptX, ptY, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(ptX, ptY, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    inputX.addEventListener("input", updateCalculator);
+    inputN.addEventListener("input", updateCalculator);
+
+    document.getElementById("flipSignBtn").addEventListener("click", () => {
+      const val = parseFloat(inputX.value);
+      if (!Number.isNaN(val)) {
+        inputX.value = (-val).toString();
+        updateCalculator();
+      }
+    });
+
+    document.getElementById("n2Btn").addEventListener("click", () => {
+      inputN.value = "2";
+      updateCalculator();
+    });
+
+    document.getElementById("n3Btn").addEventListener("click", () => {
+      inputN.value = "3";
+      updateCalculator();
+    });
+
+    document.getElementById("nHalfBtn").addEventListener("click", () => {
+      inputN.value = "0.5";
+      updateCalculator();
+    });
+
+    document.querySelectorAll(".presets button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        inputX.value = btn.getAttribute("data-x");
+        inputN.value = btn.getAttribute("data-n");
+        updateCalculator();
+      });
+    });
+
+    window.addEventListener("resize", updateCalculator);
+    updateCalculator();
+  </script>
+</body>
+</html>
