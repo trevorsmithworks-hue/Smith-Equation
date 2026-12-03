@@ -59,6 +59,15 @@ console.log(smithPower(-4, 0.5));             // -2
 console.log(audioWaveshape(-0.6, 2.5, 0.65)); // Symmetric soft-clipped audio sample
 console.log(asymmetricRiskScore(-10000));     // Prospect-weighted downside risk score
 ```
+## Visual Reference Sheets
+
+| Core Formula & Examples | Standard Math vs. Smith Equation |
+| :---: | :---: |
+| ![The Smith Equation Overview](assets/01-smith-equation-overview.jpg) | ![Standard vs Smith Comparison](assets/02-standard-vs-smith-comparison.jpg) |
+
+| The "No Negatives" Bracket | Code Implementations | WealthTech Applications |
+| :---: | :---: | :---: |
+| ![No Negatives Bracket Innovation](assets/03-no-negatives-bracket-innovation.jpg) | ![Smith Equation in Computer Code](assets/04-smith-equation-in-code.jpg) | ![Wealth Management Improvements](assets/05-wealth-management-improvements.jpg) |
 
 ---
 
