@@ -63,11 +63,12 @@ console.log(asymmetricRiskScore(-10000));     // Prospect-weighted downside risk
 
 | Core Formula & Examples | Standard Math vs. Smith Equation |
 | :---: | :---: |
-| ![The Smith Equation Overview](assets/01-smith-equation-overview.jpg) | ![Standard vs Smith Comparison](assets/02-standard-vs-smith-comparison.jpg) |
+| ![The Smith Equation Overview](assets/IMG_1010.jpeg) | ![Standard vs Smith Comparison](assets/IMG_1011.jpeg) |
 
-| The "No Negatives" Bracket | Code Implementations | WealthTech Applications |
-| :---: | :---: | :---: |
-| ![No Negatives Bracket Innovation](assets/03-no-negatives-bracket-innovation.jpg) | ![Smith Equation in Computer Code](assets/04-smith-equation-in-code.jpg) | ![Wealth Management Improvements](assets/05-wealth-management-improvements.jpg) |
+| Bracket Innovation & Code | WealthTech & Systems Impact |
+| :---: | :---: |
+| ![Smith Equation Sheet III](assets/IMG_1015.jpeg) | ![Smith Equation Sheet IV](assets/IMG_1016.jpeg) |
+
 
 ---
 
