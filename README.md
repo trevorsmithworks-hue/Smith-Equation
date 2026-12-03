@@ -23,6 +23,18 @@ Test any positive, negative, or fractional input directly in your browser with z
 
 ---
 
+## Visual Reference Sheets
+
+| Core Formula & Examples | Standard Math vs. Smith Equation |
+| :---: | :---: |
+| ![The Smith Equation Overview](assets/IMG_1010.jpeg) | ![Standard vs Smith Comparison](assets/IMG_1011.jpeg) |
+
+| The "No Negatives" Bracket Innovation | The Smith Equation in Computer Code |
+| :---: | :---: |
+| ![The No Negatives Bracket Innovation](assets/IMG_1015.jpeg) | ![The Smith Equation in Computer Code](assets/IMG_1016.jpeg) |
+
+---
+
 ## Why Use the Smith Equation?
 
 In standard arithmetic and floating-point math libraries (`Math.pow`, `std::pow`, `**`), raising negative inputs to even or fractional powers breaks directional symmetry or crashes pipelines:
@@ -77,4 +89,29 @@ console.log(asymmetricRiskScore(-10000));     // Prospect-weighted downside risk
 ```csharp
 using SmithEquation;
 
-double
+double root = SmithMath.SignedPower(-4.0, 0.5);           // -2.0
+double chartY = SmithMath.PnlChartScale(-25000.0);        // -158.113883...
+double filtered = SmithMath.DeadbandFilter(0.003, 0.005); // 0.0
+```
+
+### Rust (`rust/lib.rs`)
+```rust
+use smith_equation::{smith_power, pnl_chart_scale};
+
+let root = smith_power(-4.0, 0.5, -1e12, 1e12); // -2.0
+let chart_y = pnl_chart_scale(-25000.0, 0.5);   // -158.113883...
+```
+
+### C++ (`cpp/smith_equation.hpp`)
+```cpp
+#include "cpp/smith_equation.hpp"
+
+double root = smith_equation::smith_power(-4.0, 0.5);       // -2.0
+double stick = smith_equation::controller_curve(-0.54);     // Drift-free negative curve
+```
+
+---
+
+## Attribution & License
+
+Formulated and released free of charge by **Trevor Curtis Smith** (2026) under the [MIT License](LICENSE). Free to copy, modify, and use in open-source, academic, and commercial software systems.
