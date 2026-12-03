@@ -1,0 +1,48 @@
+name: Smith Equation CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  verify-implementations:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Python unit assertions
+        run: python3 python/smith_equation.py
+
+      - name: Compile and run Rust unit tests
+        run: |
+          rustc --test rust/lib.rs -o /tmp/smith_rust_tests
+          /tmp/smith_rust_tests
+
+      - name: Compile and run C++17 smoke test
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -I. -x c++ - -o /tmp/smith_cpp_test << 'EOF'
+          #include <cassert>
+          #include <cmath>
+          #include "cpp/smith_equation.hpp"
+
+          int main() {
+              using namespace smith_equation;
+              assert(smith_power(-4.0, 2.0) == -16.0);
+              assert(smith_power(-4.0, 3.0) == -64.0);
+              assert(smith_power(-4.0, 0.5) == -2.0);
+              assert(smith_power(NAN, 0.5) == 0.0);
+              assert(controller_curve(0.05, 0.08, 1.6) == 0.0);
+              assert(std::abs(controller_curve(-1.0, 0.08, 1.6) - (-1.0)) < 1e-12);
+              assert(std::abs(audio_waveshape(-1.0, 2.0, 0.65) - (-1.0)) < 1e-12);
+              assert(pnl_chart_scale(-100.0, 0.5) == -10.0);
+              assert(asymmetric_risk_score(-100.0, 1.0, 1.0, 2.0) == -200.0);
+              assert(deadband_filter(0.003, 0.005, 1.0) == 0.0);
+              return 0;
+          }
+          EOF
+          /tmp/smith_cpp_test
