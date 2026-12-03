@@ -6,7 +6,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen.svg)]()
 [![Languages](https://img.shields.io/badge/Languages-Python%20%7C%20TS%20%7C%20C%23%20%7C%20Rust%20%7C%20C%2B%2B-purple.svg)]()
 
-$$f_n(x) = x \cdot \left(\vert{}x\vert{}^{n-1}\right) = \operatorname{sgn}(x) \cdot \vert{}x\vert{}^n$$
+$$f_n(x) = x \cdot \left(\vert{}x\vert{}^{n-1}\right) = \mathrm{sgn}(x) \cdot \vert{}x\vert{}^n$$
 
 ---
 
@@ -18,7 +18,7 @@ In standard arithmetic and floating-point math libraries (`Math.pow`, `std::pow`
 | :--- | :--- | :--- | :--- |
 | **Square ($n = 2$)** | $(-4)^2 = +16$ *(sign lost)* | $-4 \times (\vert{}-4\vert{}) = -16$ | Preserves direction for losses, reverse thrust, and negative signals |
 | **Cube ($n = 3$)** | $(-4)^3 = -64$ | $-4 \times (\vert{}-4\vert{}^2) = -64$ | Consistent behavior across odd and even integers alike |
-| **Root ($n = 0.5$)** | `pow(-4, 0.5)` $\to$ `NaN` / $2i$ | $\operatorname{sgn}(-4) \cdot \vert{}-4\vert{}^{0.5} = -2$ | Eliminates `NaN` cascades and complex-number overhead on real inputs |
+| **Root ($n = 0.5$)** | `pow(-4, 0.5)` $\to$ `NaN` / $2i$ | $\mathrm{sgn}(-4) \cdot \vert{}-4\vert{}^{0.5} = -2$ | Eliminates `NaN` cascades and complex-number overhead on real inputs |
 | **Zero ($x = 0$)** | `log(0)` $\to$ `-Infinity` | $f_n(0) = 0$ | Safe, continuous scaling right through zero crossings |
 
 ### The "No Negatives" Bracket Innovation
